@@ -9,7 +9,6 @@ export type PatternId =
 
 export type PrintId =
   | 'none'
-  | 'hypnotic_portal'
   | 'nocturne_veil'
   | 'kinetic_sunburst'
   | 'eclipse_monolith'
@@ -127,7 +126,6 @@ export const PATTERN_CATALOG: { id: PatternId; name: string }[] = [
 
 export const PRINT_CATALOG: { id: PrintId; name: string }[] = [
   { id: 'none', name: 'Pure Stock' },
-  { id: 'hypnotic_portal', name: 'Hypnotic Portal' },
   { id: 'nocturne_veil', name: 'Nocturne Veil' },
   { id: 'kinetic_sunburst', name: 'Solar Burst' },
   { id: 'eclipse_monolith', name: 'Eclipse Monolith' },
@@ -176,7 +174,7 @@ function makeDesign(
     borderColor: '#FFD166',
     romanNumeral: roman,
     title,
-    subtitle: 'RWS 1909 · ATELIER',
+    subtitle: '',
     holoIntensity: 0.65,
     sigils: [
       {
@@ -338,7 +336,7 @@ export const TAROT_HOUSES: TarotHouse[] = [
     bio: 'The complete 22 Major Arcana illustrated by Pamela Colman Smith in 1909, tracing the Fool’s Journey from spontaneous initiation through shadow alchemy to cosmic wholeness.',
     element: 'Aether · 22 Plates',
     accentColor: '#FFD166',
-    cards: hydrateCards('major-arcana', 'Major Arcana', MAJOR_RAW, 'hypnotic_portal', 'stipple_stars', 'celestial_filigree'),
+    cards: hydrateCards('major-arcana', 'Major Arcana', MAJOR_RAW, 'astral_nebula', 'stipple_stars', 'celestial_filigree'),
   },
   {
     id: 'suit-of-wands',
@@ -392,13 +390,13 @@ export const DEFAULT_FORGE_DESIGN: TarotCardDesign = {
   patternId: 'stipple_stars',
   patternColor: '#BC96E6',
   patternOpacity: 0.38,
-  printId: 'hypnotic_portal',
+  printId: 'astral_nebula',
   printAccentColor: '#BC96E6',
   borderId: 'celestial_filigree',
   borderColor: '#FFD166',
   romanNumeral: 'XVII',
   title: 'THE CELESTIAL VEIL',
-  subtitle: 'ARCANA ATELIER',
+  subtitle: '',
   holoIntensity: 0.65,
   sigils: [
     {

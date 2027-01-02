@@ -9,6 +9,7 @@ interface CardInspectViewProps {
   isReversedOrientation: boolean;
   onToggleFlipBack: () => void;
   onToggleReversed: () => void;
+  onLayOnTable: (card: TarotCardItem) => void;
   onClose: () => void;
   onNavigate: (card: TarotCardItem) => void;
 }
@@ -25,6 +26,7 @@ export const CardInspectView: React.FC<CardInspectViewProps> = ({
   isReversedOrientation,
   onToggleFlipBack,
   onToggleReversed,
+  onLayOnTable,
   onClose,
   onNavigate,
 }) => {
@@ -61,9 +63,16 @@ export const CardInspectView: React.FC<CardInspectViewProps> = ({
         isOpen ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* LEFT STAGE CONTROLS: Flip reverse & Invert 180° floating cleanly beneath the live 3D card */}
-      {isOpen && (
-        <div className="hidden md:flex fixed left-0 bottom-8 w-[52%] lg:w-[54%] items-center justify-center pointer-events-none">
+      {/* LEFT STAGE CONTROLS: Lay on Table above Flip reverse & Invert 180° */}
+      {isOpen && card && (
+        <div className="hidden md:flex fixed left-0 bottom-7 w-[52%] lg:w-[54%] flex-col items-center justify-center gap-2.5 pointer-events-none">
+          <button
+            onClick={() => onLayOnTable(card)}
+            className="pointer-events-auto px-5 py-1.5 rounded-full text-[11px] font-mono-arcane uppercase tracking-[0.18em] border border-[#FFD166]/70 bg-[#14051D]/82 text-[#FFD166] hover:bg-[#FFD166] hover:text-[#210B2C] backdrop-blur-md transition-all cursor-pointer shadow-[0_8px_28px_rgba(0,0,0,0.5)]"
+          >
+            Lay on Table
+          </button>
+
           <div className="pointer-events-auto flex items-center gap-2.5">
             <button
               onClick={onToggleFlipBack}
@@ -180,12 +189,13 @@ export const CardInspectView: React.FC<CardInspectViewProps> = ({
             <p className="text-[16px] sm:text-[17px] leading-[1.82] text-[#F5EFFA]/92 font-light max-w-[36ch]">
               {isReversedOrientation ? card.reversed : card.upright}
             </p>
-
-            {/* Delicate Centered Poetic Whisper */}
-            <div className="w-8 h-[1px] bg-[#BC96E6]/35 my-6" />
-            <p className="font-serif-editorial italic text-lg text-[#F5EFFA]/72 max-w-[32ch] leading-relaxed">
-              “{card.whisper}”
-            </p>
+            {/* Mobile Lay on Table button */}
+            <button
+              onClick={() => onLayOnTable(card)}
+              className="md:hidden mt-5 px-5 py-1.5 rounded-full text-[10px] font-mono-arcane uppercase tracking-[0.18em] border border-[#FFD166]/70 bg-[#14051D]/82 text-[#FFD166] cursor-pointer"
+            >
+              Lay on Table
+            </button>
           </div>
         )}
 

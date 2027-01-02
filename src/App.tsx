@@ -10,10 +10,31 @@ import {
 import { GalleryScene } from './components/GalleryScene';
 import { ForgeScene } from './components/ForgeScene';
 import { CardInspectView } from './components/CardInspectView';
+import { ReadingTableScene, TableCardInstance } from './components/ReadingTableScene';
 import { IntroOverlay } from './components/IntroOverlay';
 import { CustomCursor } from './components/CustomCursor';
 
-type AppMode = 'gallery' | 'forge';
+type AppMode = 'gallery' | 'table' | 'forge';
+
+const ALL_78_CARDS: TarotCardItem[] = TAROT_HOUSES.flatMap((h) => h.cards);
+
+function findOpenSlot(existing: TableCardInstance[]): { x: number; y: number } {
+  const anchors: [number, number][] = [
+    [0, 0.1],
+    [-1.7, 0.1],
+    [1.7, 0.1],
+    [0, 1.45],
+    [0, -1.25],
+    [-2.5, 1.15],
+    [2.5, 1.15],
+  ];
+  for (const [ax, ay] of anchors) {
+    if (!existing.some((c) => Math.hypot(c.x - ax, c.y - ay) < 0.95)) {
+      return { x: ax, y: ay };
+    }
+  }
+  return { x: (Math.random() - 0.5) * 3.8, y: (Math.random() - 0.5) * 2.2 };
+}
 
 export function App() {
   const [mode, setMode] = useState<AppMode>('gallery');
@@ -26,6 +47,9 @@ export function App() {
   const [inspectReversed, setInspectReversed] = useState(false);
   const [decksMenuOpen, setDecksMenuOpen] = useState(false);
   const decksMenuRef = useRef<HTMLDivElement>(null);
+
+  // Interactive 3D Reading Table state (persists laid cards across navigation)
+  const [tableCards, setTableCards] = useState<TableCardInstance[]>([]);
 
   // Forge state
   const [forgeDesign, setForgeDesign] = useState<TarotCardDesign>(DEFAULT_FORGE_DESIGN);
@@ -64,6 +88,35 @@ export function App() {
     setInspectReversed(false);
   }, []);
 
+  // Lay the currently inspected/drawn card onto the 3D Candlelit Velvet Reading Table
+  const handleLayOnTable = useCallback(
+    (card: TarotCardItem) => {
+      setTableCards((prev) => {
+        if (prev.some((c) => c.card.id === card.id)) return prev;
+        const slot = findOpenSlot(prev);
+        const maxStack = prev.reduce((m, c) => Math.max(m, c.stackOrder), 0);
+        const placed: TableCardInstance = {
+          uid: `tbl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          card,
+          x: slot.x,
+          y: slot.y,
+          customAngle: 0,
+          faceDown: inspectFlippedBack,
+          reversed: inspectReversed,
+          stackOrder: maxStack + 1,
+          spawnFromDeck: false,
+        };
+        return [...prev, placed];
+      });
+      setSelectedCard(null);
+      setInspectFlippedBack(false);
+      setInspectReversed(false);
+      setIntroDismissed(true);
+      setMode('table');
+    },
+    [inspectFlippedBack, inspectReversed]
+  );
+
   // Header action: Go to Hero Landing
   const handleGoHome = useCallback(() => {
     setDecksMenuOpen(false);
@@ -86,7 +139,7 @@ export function App() {
     setInspectReversed(false);
   }, []);
 
-  // Header action: Jump straight into a specific deck (Major Arcana / Wands / Cups / Swords / Pentacles)
+  // Header action: Jump straight into a specific deck
   const handleOpenDeck = useCallback((house: TarotHouse) => {
     setDecksMenuOpen(false);
     setMode('gallery');
@@ -97,8 +150,35 @@ export function App() {
     setSelectedHouse(house);
   }, []);
 
-  // Header action: Draw 1 uniformly random card out of all 78 Rider-Waite-Smith plates!
+  // Header action: Draw 1 uniformly random card (either to Inspect View, or straight onto the Reading Table if already on it!)
   const handleDrawRandomCard = useCallback(() => {
+    setDecksMenuOpen(false);
+    if (mode === 'table') {
+      setTableCards((prev) => {
+        const usedIds = new Set(prev.map((p) => p.card.id));
+        const pool = ALL_78_CARDS.filter((c) => !usedIds.has(c.id));
+        if (pool.length === 0) return prev;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const slot = findOpenSlot(prev);
+        const maxStack = prev.reduce((m, c) => Math.max(m, c.stackOrder), 0);
+        return [
+          ...prev,
+          {
+            uid: `tbl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            card: pick,
+            x: slot.x,
+            y: slot.y,
+            customAngle: (Math.random() - 0.5) * 0.05,
+            faceDown: false,
+            reversed: Math.random() < 0.3,
+            stackOrder: maxStack + 1,
+            spawnFromDeck: true,
+          },
+        ];
+      });
+      return;
+    }
+
     const allPairs: { house: TarotHouse; card: TarotCardItem }[] = [];
     for (const h of TAROT_HOUSES) {
       for (const c of h.cards) {
@@ -108,14 +188,13 @@ export function App() {
     const pick = allPairs[Math.floor(Math.random() * allPairs.length)];
     const reversed = Math.random() < 0.3;
 
-    setDecksMenuOpen(false);
     setMode('gallery');
     setIntroDismissed(true);
     setSelectedHouse(pick.house);
     setSelectedCard(pick.card);
     setInspectFlippedBack(false);
     setInspectReversed(reversed);
-  }, []);
+  }, [mode]);
 
   // Header action: Open 3D Card Forge
   const handleGoForge = useCallback(() => {
@@ -132,7 +211,7 @@ export function App() {
       {/* Ultra-Clean Borderless Typographic Header */}
       <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-10 flex items-center justify-center pointer-events-none">
         <nav className="pointer-events-auto flex items-center gap-5 sm:gap-12">
-          {/* 1. Gallery (3D Orbital 5-Deck Carousel) */}
+          {/* 1. Gallery */}
           <button
             onClick={handleGoGallery}
             className={`text-[12px] sm:text-[13px] tracking-[0.04em] transition-all cursor-pointer pb-0.5 ${
@@ -144,7 +223,7 @@ export function App() {
             Gallery
           </button>
 
-          {/* 2. Decks (Direct dropdown to all 5 Rider-Waite divisions — 78 cards total) */}
+          {/* 2. Decks dropdown */}
           <div ref={decksMenuRef} className="relative">
             <button
               onClick={() => setDecksMenuOpen((v) => !v)}
@@ -191,7 +270,7 @@ export function App() {
             )}
           </div>
 
-          {/* 3. Center Wordmark (Hero Home) */}
+          {/* 3. Center Wordmark */}
           <button
             onClick={handleGoHome}
             className="cursor-pointer px-1 sm:px-2 group"
@@ -202,19 +281,19 @@ export function App() {
             </span>
           </button>
 
-          {/* 4. Draw a Card (Uniform random draw from all 78 cards!) */}
+          {/* 4. Draw a Card */}
           <button
             onClick={handleDrawRandomCard}
             className={`text-[12px] sm:text-[13px] tracking-[0.04em] transition-all cursor-pointer pb-0.5 ${
-              mode === 'gallery' && Boolean(selectedCard)
-                ? 'text-[#FFD166]'
+              mode === 'table' || (mode === 'gallery' && Boolean(selectedCard))
+                ? 'text-[#FFD166] border-b border-[#FFD166]/75'
                 : 'text-[#F5EFFA]/75 hover:text-[#FFD166]'
             }`}
           >
             Draw a Card
           </button>
 
-          {/* 5. Card Forge (3D Interactive Customizer) */}
+          {/* 5. Card Forge */}
           <button
             onClick={handleGoForge}
             className={`text-[12px] sm:text-[13px] tracking-[0.04em] transition-all cursor-pointer pb-0.5 ${
@@ -230,7 +309,7 @@ export function App() {
 
       {/* Main Active 3D Experience */}
       <main className="w-full h-full">
-        {mode === 'gallery' ? (
+        {mode === 'gallery' && (
           <>
             <GalleryScene
               selectedHouse={selectedHouse}
@@ -249,7 +328,6 @@ export function App() {
               onDismiss={() => setIntroDismissed(true)}
             />
 
-            {/* Centered Poetic Reading Stage paired with the live 3D card */}
             <CardInspectView
               card={selectedCard}
               house={selectedHouse}
@@ -257,11 +335,22 @@ export function App() {
               isReversedOrientation={inspectReversed}
               onToggleFlipBack={() => setInspectFlippedBack((v) => !v)}
               onToggleReversed={() => setInspectReversed((v) => !v)}
+              onLayOnTable={handleLayOnTable}
               onClose={() => handleSelectCard(null)}
               onNavigate={(nextCard) => handleSelectCard(nextCard)}
             />
           </>
-        ) : (
+        )}
+
+        {mode === 'table' && (
+          <ReadingTableScene
+            cards={tableCards}
+            onChangeCards={setTableCards}
+            onHoverInteractive={handleHoverInteractive}
+          />
+        )}
+
+        {mode === 'forge' && (
           <ForgeScene
             initialDesign={forgeDesign}
             onDesignChange={setForgeDesign}

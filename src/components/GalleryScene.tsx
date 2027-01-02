@@ -743,13 +743,10 @@ export const GalleryScene: React.FC<GallerySceneProps> = ({
       {/* LEVEL 1: High-Contrast Editorial Title + Stripe Press Minimal Bottom Rail */}
       {!selectedHouse && introDismissed && (
         <>
-          <div className="pointer-events-none fixed inset-x-0 bottom-16 z-10 flex flex-col items-center px-6 text-center">
+          <div className="pointer-events-none fixed inset-x-0 bottom-18 z-10 flex flex-col items-center px-6 text-center">
             <h1 className="font-serif-editorial font-normal text-4xl sm:text-5xl text-[#F5EFFA] tracking-tight leading-none drop-shadow-[0_3px_18px_rgba(10,2,16,0.95)]">
               {currentHouse.artistName}
             </h1>
-            <p className="font-serif-editorial italic text-base sm:text-lg text-[#F5EFFA]/88 mt-1.5 drop-shadow-[0_2px_12px_rgba(10,2,16,0.95)]">
-              “{currentHouse.whisper}”
-            </p>
           </div>
 
           {/* Minimalist Architectural Footer Bar (Stripe Press aesthetic — zero chunky AI boxes!) */}
@@ -822,9 +819,6 @@ export const GalleryScene: React.FC<GallerySceneProps> = ({
             <h2 className="font-serif-editorial text-2xl sm:text-3xl text-[#F5EFFA] mt-1 drop-shadow-[0_2px_14px_rgba(10,2,16,0.9)]">
               {selectedHouse.artistName}
             </h2>
-            <p className="font-mono-arcane text-[10px] uppercase tracking-[0.18em] text-[#FFD166]/90 mt-0.5 drop-shadow-[0_2px_10px_rgba(10,2,16,0.9)]">
-              {selectedHouse.houseTitle}
-            </p>
           </div>
 
           {/* Stripe Press-style Bottom Index Bar */}

@@ -848,41 +848,7 @@ function drawArcanaPrint(
   const darkBase = isLightColor(stockColor) ? '#210B2C' : '#0B0310';
 
   ctx.save();
-  if (printId === 'hypnotic_portal') {
-    // Surrealist editorial backdrop inspired by Image 1
-    // Upper left planet stipple sphere
-    const gx = w * 0.22;
-    const gy = h * 0.2;
-    const gr = w * 0.14;
-    const grad = ctx.createRadialGradient(gx - gr * 0.3, gy - gr * 0.3, gr * 0.1, gx, gy, gr);
-    grad.addColorStop(0, rgba(accentColor, 0.5));
-    grad.addColorStop(1, rgba(darkBase, 0.85));
-    ctx.beginPath();
-    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    // Architectural bottom prism deck with engraved hatch lines
-    ctx.beginPath();
-    ctx.moveTo(w * 0.06, h * 0.82);
-    ctx.lineTo(w * 0.52, h * 0.63);
-    ctx.lineTo(w * 0.94, h * 0.82);
-    ctx.lineTo(w * 0.94, h * 0.92);
-    ctx.lineTo(w * 0.06, h * 0.92);
-    ctx.closePath();
-    ctx.fillStyle = rgba(accentColor, 0.14);
-    ctx.fill();
-    ctx.strokeStyle = rgba(accentColor, 0.45);
-    ctx.lineWidth = w * 0.0025;
-    ctx.stroke();
-
-    // Portal opening on prism
-    ctx.beginPath();
-    ctx.ellipse(w * 0.56, h * 0.74, w * 0.18, h * 0.036, 0, 0, Math.PI * 2);
-    ctx.fillStyle = darkBase;
-    ctx.fill();
-    ctx.stroke();
-  } else if (printId === 'nocturne_veil') {
+  if (printId === 'nocturne_veil') {
     // Atmospheric silhouetted organic curtains parting at the bottom (homage to Image 2!)
     const veilGrad = ctx.createLinearGradient(0, 0, 0, h * 0.88);
     veilGrad.addColorStop(0, rgba(darkBase, 0.92));
@@ -1457,7 +1423,6 @@ export function generateOracleReading(design: TarotCardDesign): {
 
   const elementMap: Record<PrintId, string> = {
     none: 'Pure Aether · Unwritten Tabula',
-    hypnotic_portal: 'Aether · Liminal Threshold',
     nocturne_veil: 'Water · Nocturnal Intuition',
     kinetic_sunburst: 'Fire · Radiant Momentum',
     eclipse_monolith: 'Earth · Sovereign Structure',
