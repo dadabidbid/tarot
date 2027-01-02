@@ -152,7 +152,7 @@ export const GalleryScene: React.FC<GallerySceneProps> = ({
       powerPreference: 'high-performance',
     });
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, container.clientWidth < 768 ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
@@ -524,14 +524,15 @@ export const GalleryScene: React.FC<GallerySceneProps> = ({
       starDust.rotation.y = t * 0.016;
       starDust.rotation.x = Math.sin(t * 0.08) * 0.04;
 
-      // Camera positioning:
-      // In Stripe Press inspect mode, shift camera right (+1.85) so the hero card sits framed cleanly inside the left 54% stage!
+      // Camera positioning (dynamically adapts to portrait mobile aspect ratios so cards never crop!)
+      const aspect = container.clientWidth / Math.max(1, container.clientHeight);
       const isDesktop = container.clientWidth >= 768;
+      const portraitBoost = aspect < 0.9 ? (0.9 / Math.max(0.45, aspect) - 1) * 3.6 : 0;
       const stageOffset = isDesktop ? inspectShift * 1.88 : 0;
       const targetCamX = st.pointerX * (0.36 * (1 - inspectShift * 0.6)) + stageOffset;
       const targetCamY = 0.28 + st.pointerY * (0.22 * (1 - inspectShift * 0.6)) + (st.introDismissed ? 0 : 0.28);
       const targetCamZ =
-        11.2 - transitionProgress * 2.25 - inspectShift * 1.45 + (st.introDismissed ? 0 : 0.55);
+        11.2 + portraitBoost - transitionProgress * 2.25 - inspectShift * 1.45 + (st.introDismissed ? 0 : 0.55);
 
       camera.position.x += (targetCamX - camera.position.x) * 0.07;
       camera.position.y += (targetCamY - camera.position.y) * 0.07;
@@ -732,7 +733,7 @@ export const GalleryScene: React.FC<GallerySceneProps> = ({
       {/* Three.js Live 3D Stage */}
       <div
         ref={mountRef}
-        className="relative z-[2] w-full h-full cursor-grab active:cursor-grabbing"
+        className="relative z-[2] w-full h-full touch-none cursor-grab active:cursor-grabbing"
       />
 
       {/* Bottom Protective Obsidian Gradient Scrim so text is 100% legible over light Rider-Waite plates */}

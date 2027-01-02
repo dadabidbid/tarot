@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import {
   DEFAULT_FORGE_DESIGN,
@@ -8,11 +8,17 @@ import {
   TarotHouse,
 } from './data/arcanaData';
 import { GalleryScene } from './components/GalleryScene';
-import { ForgeScene } from './components/ForgeScene';
 import { CardInspectView } from './components/CardInspectView';
-import { ReadingTableScene, TableCardInstance } from './components/ReadingTableScene';
+import type { TableCardInstance } from './components/ReadingTableScene';
 import { IntroOverlay } from './components/IntroOverlay';
 import { CustomCursor } from './components/CustomCursor';
+
+const ForgeScene = lazy(() =>
+  import('./components/ForgeScene').then((m) => ({ default: m.ForgeScene }))
+);
+const ReadingTableScene = lazy(() =>
+  import('./components/ReadingTableScene').then((m) => ({ default: m.ReadingTableScene }))
+);
 
 type AppMode = 'gallery' | 'table' | 'forge';
 
@@ -209,8 +215,8 @@ export function App() {
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-[#210B2C] text-[#F5EFFA] grain-overlay">
       {/* Ultra-Clean Borderless Typographic Header */}
-      <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-10 flex items-center justify-center pointer-events-none">
-        <nav className="pointer-events-auto flex items-center gap-5 sm:gap-12">
+      <header className="fixed top-0 inset-x-0 z-40 h-16 px-3 sm:px-10 flex items-center justify-center pointer-events-none">
+        <nav className="pointer-events-auto flex items-center gap-3.5 sm:gap-12">
           {/* 1. Gallery */}
           <button
             onClick={handleGoGallery}
@@ -343,19 +349,35 @@ export function App() {
         )}
 
         {mode === 'table' && (
-          <ReadingTableScene
-            cards={tableCards}
-            onChangeCards={setTableCards}
-            onHoverInteractive={handleHoverInteractive}
-          />
+          <Suspense
+            fallback={
+              <div className="w-full h-full flex items-center justify-center bg-[#14051D] font-mono-arcane text-[10px] uppercase tracking-[0.26em] text-[#FFD166]/75">
+                Preparing Table...
+              </div>
+            }
+          >
+            <ReadingTableScene
+              cards={tableCards}
+              onChangeCards={setTableCards}
+              onHoverInteractive={handleHoverInteractive}
+            />
+          </Suspense>
         )}
 
         {mode === 'forge' && (
-          <ForgeScene
-            initialDesign={forgeDesign}
-            onDesignChange={setForgeDesign}
-            onHoverInteractive={handleHoverInteractive}
-          />
+          <Suspense
+            fallback={
+              <div className="w-full h-full flex items-center justify-center bg-[#14051D] font-mono-arcane text-[10px] uppercase tracking-[0.26em] text-[#FFD166]/75">
+                Preparing Forge...
+              </div>
+            }
+          >
+            <ForgeScene
+              initialDesign={forgeDesign}
+              onDesignChange={setForgeDesign}
+              onHoverInteractive={handleHoverInteractive}
+            />
+          </Suspense>
         )}
       </main>
 

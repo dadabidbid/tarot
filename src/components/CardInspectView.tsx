@@ -103,9 +103,9 @@ export const CardInspectView: React.FC<CardInspectViewProps> = ({
         </div>
       )}
 
-      {/* RIGHT READING SANCTUARY: Centered, serene, distinctly Arcana Atelier (no Stripe Press rows/boxes) */}
+      {/* RIGHT READING SANCTUARY: Centered, serene, distinctly Arcana Atelier */}
       <section
-        className={`fixed top-16 right-0 bottom-0 w-full md:w-[48%] lg:w-[46%] flex flex-col justify-between items-center px-8 sm:px-14 py-8 transition-all duration-500 ease-out ${
+        className={`fixed top-16 right-0 bottom-0 w-full md:w-[48%] lg:w-[46%] flex flex-col justify-between items-center px-6 sm:px-14 py-6 sm:py-8 overflow-y-auto custom-scroll transition-all duration-500 ease-out ${
           isOpen
             ? 'translate-x-0 opacity-100 pointer-events-auto bg-gradient-to-l from-[#12041A]/95 via-[#180723]/88 to-transparent md:to-[#180723]/35 backdrop-blur-md md:backdrop-blur-sm'
             : 'translate-x-10 opacity-0 pointer-events-none'
@@ -189,13 +189,21 @@ export const CardInspectView: React.FC<CardInspectViewProps> = ({
             <p className="text-[16px] sm:text-[17px] leading-[1.82] text-[#F5EFFA]/92 font-light max-w-[36ch]">
               {isReversedOrientation ? card.reversed : card.upright}
             </p>
-            {/* Mobile Lay on Table button */}
-            <button
-              onClick={() => onLayOnTable(card)}
-              className="md:hidden mt-5 px-5 py-1.5 rounded-full text-[10px] font-mono-arcane uppercase tracking-[0.18em] border border-[#FFD166]/70 bg-[#14051D]/82 text-[#FFD166] cursor-pointer"
-            >
-              Lay on Table
-            </button>
+            {/* Mobile Controls: Lay on Table + Invert */}
+            <div className="md:hidden mt-5 flex items-center gap-2.5">
+              <button
+                onClick={() => onLayOnTable(card)}
+                className="px-4 py-1.5 rounded-full text-[10px] font-mono-arcane uppercase tracking-[0.18em] border border-[#FFD166]/70 bg-[#14051D]/82 text-[#FFD166] cursor-pointer"
+              >
+                Lay on Table
+              </button>
+              <button
+                onClick={onToggleReversed}
+                className="px-3.5 py-1.5 rounded-full text-[10px] font-mono-arcane uppercase tracking-[0.14em] border border-[#F5EFFA]/25 bg-[#14051D]/75 text-[#F5EFFA]/85 cursor-pointer"
+              >
+                {isReversedOrientation ? 'Upright' : 'Invert 180°'}
+              </button>
+            </div>
           </div>
         )}
 

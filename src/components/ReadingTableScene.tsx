@@ -198,8 +198,9 @@ export const ReadingTableScene: React.FC<ReadingTableSceneProps> = ({
       antialias: true,
       powerPreference: 'high-performance',
     });
+    const isMobile = container.clientWidth < 768;
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -213,8 +214,8 @@ export const ReadingTableScene: React.FC<ReadingTableSceneProps> = ({
     const keyLight = new THREE.DirectionalLight('#FFE9BE', 1.95);
     keyLight.position.set(-4.2, 4.4, 7.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 2048;
-    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.mapSize.width = isMobile ? 1024 : 2048;
+    keyLight.shadow.mapSize.height = isMobile ? 1024 : 2048;
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 25;
     keyLight.shadow.camera.left = -7;
@@ -510,10 +511,13 @@ export const ReadingTableScene: React.FC<ReadingTableSceneProps> = ({
 
       altarTable.update(t, neutralPlum);
 
-      // Gentle tabletop camera parallax (locks calm while dragging a card!)
+      // Gentle tabletop camera parallax + portrait mobile auto-pullback so the whole cloth fits cleanly!
+      const aspect = container.clientWidth / Math.max(1, container.clientHeight);
+      const portraitPullback = aspect < 1 ? (1 / Math.max(0.48, aspect) - 1) * 4.2 : 0;
       const pStrength = rt.draggingUid ? 0.04 : 0.18;
       camera.position.x += (rt.pointerNdcX * pStrength - camera.position.x) * 0.05;
-      camera.position.y += (-0.3 + rt.pointerNdcY * (pStrength * 0.65) - camera.position.y) * 0.05;
+      camera.position.y += (-0.32 + rt.pointerNdcY * (pStrength * 0.65) - camera.position.y) * 0.05;
+      camera.position.z += (10.65 + portraitPullback - camera.position.z) * 0.06;
       camera.lookAt(0, 0.04, -1.35);
 
       // Sync 3D card meshes with rt.cards
@@ -642,7 +646,7 @@ export const ReadingTableScene: React.FC<ReadingTableSceneProps> = ({
   return (
     <div className="relative w-full h-full overflow-hidden">
       {/* Live 3D Candlelit Velvet Reading Table */}
-      <div ref={mountRef} className="w-full h-full" />
+      <div ref={mountRef} className="w-full h-full touch-none" />
 
       {/* Quiet Floating Reading Panel for the Currently Selected Table Card */}
       {showReading && selectedItem && (

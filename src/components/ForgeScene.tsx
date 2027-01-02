@@ -232,8 +232,9 @@ export const ForgeScene: React.FC<ForgeSceneProps> = ({
       antialias: true,
       powerPreference: 'high-performance',
     });
+    const isMobile = container.clientWidth < 768;
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -248,8 +249,8 @@ export const ForgeScene: React.FC<ForgeSceneProps> = ({
     const sunLight = new THREE.DirectionalLight('#FFE6B3', 2.05);
     sunLight.position.set(-4.5, 4.8, 6.8);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.mapSize.width = isMobile ? 1024 : 2048;
+    sunLight.shadow.mapSize.height = isMobile ? 1024 : 2048;
     sunLight.shadow.camera.near = 1;
     sunLight.shadow.camera.far = 24;
     sunLight.shadow.camera.left = -7;
@@ -347,11 +348,13 @@ export const ForgeScene: React.FC<ForgeSceneProps> = ({
 
       const isEditingSigil = Boolean(rt.selectedSigilUid) && !rt.isFinalized;
 
-      // Subtle 3D tabletop parallax when hovering (locks steady while dragging sigils for pinpoint precision!)
+      // Subtle 3D tabletop parallax + portrait mobile zoom adaptation
+      const aspect = container.clientWidth / Math.max(1, container.clientHeight);
+      const portraitZoom = aspect < 0.85 ? (0.85 / Math.max(0.45, aspect) - 1) * 2.6 : 0;
       const parallaxStrength = isEditingSigil ? 0.0 : 0.28;
       const targetCamX = rt.pointerX * parallaxStrength;
       const targetCamY = 0.42 + rt.pointerY * (parallaxStrength * 0.65);
-      const targetCamZ = isEditingSigil ? 7.6 : 8.35;
+      const targetCamZ = (isEditingSigil ? 7.6 : 8.35) + portraitZoom;
       camera.position.x += (targetCamX - camera.position.x) * 0.06;
       camera.position.y += (targetCamY - camera.position.y) * 0.06;
       camera.position.z += (targetCamZ - camera.position.z) * 0.06;
@@ -688,7 +691,7 @@ export const ForgeScene: React.FC<ForgeSceneProps> = ({
   return (
     <div className="relative w-full h-full overflow-hidden">
       {/* Three.js Studio Canvas */}
-      <div ref={mountRef} className="w-full h-full" />
+      <div ref={mountRef} className="w-full h-full touch-none" />
 
       {/* On-Canvas Interactive Circular Transform Gizmo */}
       {gizmoPos.visible && activeSigil && !isFinalized && (
@@ -1140,7 +1143,7 @@ export const ForgeScene: React.FC<ForgeSceneProps> = ({
 
       {/* TAROT-INSPIRED CARVED GEMSTONE / FACETED CRYSTAL FINALIZE TABLET */}
       {isFinalized && (
-        <div className="fixed right-6 sm:right-14 top-1/2 -translate-y-1/2 z-30 w-[calc(100vw-3rem)] max-w-[360px]">
+        <div className="fixed inset-x-4 mx-auto sm:inset-x-auto sm:mx-0 sm:right-14 top-1/2 -translate-y-1/2 z-30 w-[calc(100vw-2rem)] max-w-[360px]">
           <div
             className="relative px-9 py-11 backdrop-blur-xl shadow-[0_32px_90px_rgba(6,1,14,0.9)]"
             style={{
